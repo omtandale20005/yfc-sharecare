@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Us — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{% url 'core:home' %}">Home</a>
+      <span>/</span>
+      <span>Contact Us</span>
+    </div>
+    <h1>Contact Youth For Change</h1>
+    <p>Questions about donating, requesting an item, or coordinating a community drive in Solapur? Send us a message below.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="info-stack reveal">
+        <div class="info-item">
+          <span class="info-item-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          </span>
+          <div>
+            <h3>Location &amp; Official Contact</h3>
+            <p>
+              {{ FOUNDATION_NAME }}<br>
+              {% if FOUNDATION_ADDRESS %}{{ FOUNDATION_ADDRESS }}<br>{% endif %}
+              {{ SITE_LOCATION }}
+              {% if FOUNDATION_EMAIL %}<br>Email: {{ FOUNDATION_EMAIL }}{% endif %}
+              {% if FOUNDATION_PHONE %}<br>Phone: {{ FOUNDATION_PHONE }}{% endif %}
+            </p>
+            {% if not FOUNDATION_EMAIL and not FOUNDATION_PHONE %}
+              <p class="form-help" style="margin-top:0.4rem;">Official email/phone can be configured via environment variables once finalized.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="info-item">
+          <span class="info-item-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+          </span>
+          <div>
+            <h3>Online Message</h3>
+            <p>Messages submitted here are saved securely and reviewed directly by our platform administrators.</p>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <span class="info-item-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          </span>
+          <div>
+            <h3>Free Community Support</h3>
+            <p>YFC ShareCare never charges fees for listing, requesting, or coordinating donated items.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-card reveal">
+        <h2 class="mb-1">Send Us a Message</h2>
+        <p class="text-muted mb-3">All fields marked with * are required.</p>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="form-errors-box">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="{{ form.name.id_for_label }}">{{ form.name.label }} *</label>
+              {{ form.name }}
+              {% if form.name.errors %}<span class="form-error">{{ form.name.errors|join:' ' }}</span>{% endif %}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.email.id_for_label }}">{{ form.email.label }} *</label>
+              {{ form.email }}
+              {% if form.email.errors %}<span class="form-error">{{ form.email.errors|join:' ' }}</span>{% endif %}
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+              {{ form.phone }}
+              {% if form.phone.errors %}<span class="form-error">{{ form.phone.errors|join:' ' }}</span>{% endif %}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.subject.id_for_label }}">{{ form.subject.label }} *</label>
+              {{ form.subject }}
+              {% if form.subject.errors %}<span class="form-error">{{ form.subject.errors|join:' ' }}</span>{% endif %}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.message.id_for_label }}">{{ form.message.label }} *</label>
+            {{ form.message }}
+            {% if form.message.errors %}<span class="form-error">{{ form.message.errors|join:' ' }}</span>{% endif %}
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg">Send Message</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Help & FAQs -->
+    <div class="mt-3" style="padding-top:2rem;">
+      <div class="section-header">
+        <span class="eyebrow">Help &amp; FAQs</span>
+        <h2>Donation &amp; Request Support</h2>
+        <p>Quick answers to common questions before you send us a message.</p>
+      </div>
+      <div class="grid-2">
+        <div class="faq-stack">
+          <details class="faq-item">
+            <summary>How do I donate an unused item?</summary>
+            <p>Register or log in, open Donate an Item, upload a clear photo (JPG, PNG, or WEBP up to 5 MB), optionally draft details with AI, review every field, and submit. It becomes public once approved by our team.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Is there any fee or payment involved?</summary>
+            <p>Never. YFC ShareCare is a strictly free community sharing platform — no buying, selling, commissions, or payment gateways.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How are my phone number and address protected?</summary>
+            <p>Personal phone numbers, emails, and home addresses are never displayed on public donation or matching pages. Only authorized foundation administrators see them for coordination.</p>
+          </details>
+        </div>
+        <div class="faq-stack">
+          <details class="faq-item">
+            <summary>How do I request an item I genuinely need?</summary>
+            <p>You can click Request This Item on an approved listing, or use the Request an Item form (with our optional AI Request Assistant). Potential matches appear in your dashboard for review.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does submitting a request reserve the item automatically?</summary>
+            <p>No. Youth For Change Foundation reviews requests and confirms all matches and handovers manually to ensure fair distribution.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How can I help as a volunteer?</summary>
+            <p>Visit the <a href="{% url 'operations:volunteer_register' %}" class="inline-link">Volunteer Registration</a> page to apply for collection, distribution, or review support in Solapur.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

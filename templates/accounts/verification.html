@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Foundation Verification — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{% url 'accounts:dashboard' %}">Dashboard</a>
+      <span>/</span>
+      <span>Verification</span>
+    </div>
+    <h1>Foundation Account Verification</h1>
+    <p>Verification helps Youth For Change Foundation maintain trust across donors and beneficiaries. Sensitive personal details are never shown publicly.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="form-card form-medium">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.5rem;">
+        <div>
+          <span class="spec-label">Current Verification Status</span>
+          <h2 style="margin:0.2rem 0 0;">{{ profile.get_verification_status_display }}</h2>
+        </div>
+        <span class="badge badge-{{ profile.verification_status }}">{{ profile.get_verification_status_display }}</span>
+      </div>
+
+      <p class="text-muted">
+        Account Name: <strong>{{ profile.full_name }}</strong> &bull; City: <strong>{{ profile.city }}</strong>
+        {% if profile.verified_at %}<br>Verified on: <strong>{{ profile.verified_at|date:"d M Y" }}</strong>{% endif %}
+      </p>
+
+      {% if profile.verification_status == 'not_verified' or profile.verification_status == 'rejected' %}
+        <div class="privacy-note mb-3">
+          <span>Before requesting verification, ensure your <a href="{% url 'accounts:edit_profile' %}" class="inline-link">profile details</a> (full name, phone number, and city) are accurate. Our team may reach out privately if needed.</span>
+        </div>
+        <form method="post">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary btn-lg">Request Foundation Verification</button>
+        </form>
+      {% elif profile.verification_status == 'pending' %}
+        <div class="alert alert-info mb-0">
+          <span>Your verification request is currently pending review by Youth For Change Foundation administrators.</span>
+        </div>
+      {% elif profile.verification_status == 'verified' %}
+        <div class="alert alert-success mb-0">
+          <span>Your account is verified by Youth For Change Foundation. Thank you for helping keep YFC ShareCare safe and trustworthy.</span>
+        </div>
+      {% endif %}
+
+      <div class="mt-3" style="padding-top:1.5rem;border-top:1px solid var(--border);">
+        <h3>Verification History</h3>
+        {% if verification_logs %}
+          <ul class="activity-list mt-2">
+            {% for entry in verification_logs %}
+              <li>
+                <div>
+                  <strong>{{ entry.get_previous_status_display }} &rarr; {{ entry.get_new_status_display }}</strong>
+                  <div class="form-help">{{ entry.created_at|date:"d M Y, g:i A" }}</div>
+                </div>
+                <span class="badge badge-{{ entry.new_status }}">{{ entry.get_new_status_display }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted mb-0">No verification history recorded yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

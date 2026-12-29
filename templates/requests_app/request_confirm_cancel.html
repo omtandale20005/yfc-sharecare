@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Cancel Request — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="form-card form-narrow text-center">
+      <span class="eyebrow">Confirm Action</span>
+      <h1 style="font-size:1.75rem;">Cancel This Request?</h1>
+      <p class="text-muted">
+        Are you sure you want to cancel your pending request for <strong>“{{ item_request.requested_item }}”</strong> ({{ item_request.category.name }}, Qty: {{ item_request.quantity_required }})?
+      </p>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="cta-actions mt-3">
+          <button type="submit" class="btn btn-danger">Yes, Cancel Request</button>
+          <a href="{% url 'accounts:dashboard' %}" class="btn btn-secondary">Keep Request</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

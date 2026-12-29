@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Volunteer Dashboard — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="dashboard-header">
+      <div>
+        <span class="eyebrow">Volunteer Portal</span>
+        <h1>{{ volunteer.full_name }}</h1>
+        <p>{{ volunteer.get_role_display }} &bull; {{ volunteer.city }}</p>
+      </div>
+      <span class="badge badge-{{ volunteer.status }}">{{ volunteer.get_status_display }}</span>
+    </div>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    {% if volunteer.status == 'pending' %}
+      <div class="alert alert-info mb-3">
+        <span>Your volunteer application is currently <strong>Pending Approval</strong>. Once approved by Youth For Change Foundation, collection and distribution tasks will appear here.</span>
+      </div>
+    {% elif volunteer.status == 'rejected' %}
+      <div class="alert alert-warning mb-3">
+        <span>Your volunteer application was not approved at this time. Please reach out via our Contact Us page if you have questions.</span>
+      </div>
+    {% endif %}
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Active Tasks</div>
+        <div class="kpi-value">{{ active_tasks_count }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Completed Tasks</div>
+        <div class="kpi-value">{{ completed_tasks_count }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Assigned Distributions</div>
+        <div class="kpi-value">{{ distributions|length }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Status</div>
+        <div class="kpi-value" style="font-size:1.3rem;">{{ volunteer.get_status_display }}</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>My Assigned Tasks</h2>
+      </div>
+      {% if tasks %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Type</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for task in tasks %}
+                <tr>
+                  <td>
+                    <strong>{{ task.title }}</strong>
+                    {% if task.instructions %}<div class="form-help">{{ task.instructions }}</div>{% endif %}
+                  </td>
+                  <td>{{ task.get_task_type_display }}</td>
+                  <td>{{ task.due_date|default:"—" }}</td>
+                  <td><span class="badge badge-{{ task.status }}">{{ task.get_status_display }}</span></td>
+                  <td>
+                    {% if volunteer.status == 'active' and task.status != 'cancelled' %}
+                      <a href="{% url 'operations:volunteer_task_update' task.pk %}" class="btn btn-soft btn-sm">Update</a>
+                    {% else %}
+                      —
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state empty-state-inline">
+          <h3>No tasks assigned yet</h3>
+          <p>Youth For Change coordinators will assign collection or distribution tasks here when needed.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Assigned Collection &amp; Distribution Records</h2>
+      </div>
+      {% if distributions %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ref</th>
+                <th>Donation</th>
+                <th>Collection Date</th>
+                <th>Distribution Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for rec in distributions %}
+                <tr>
+                  <td>#{{ rec.pk }}</td>
+                  <td>{{ rec.donation.title }} ({{ rec.donation.city }})</td>
+                  <td>{{ rec.collection_date|default:"—" }}</td>
+                  <td>{{ rec.distribution_date|default:"—" }}</td>
+                  <td><span class="badge badge-{{ rec.status }}">{{ rec.get_status_display }}</span></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state empty-state-inline">
+          <p class="mb-0">No collection or distribution schedules assigned yet.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

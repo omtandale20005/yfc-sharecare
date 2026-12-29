@@ -1,0 +1,302 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ SITE_NAME }} — {{ SITE_TAGLINE }}{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Youth For Change Foundation • Solapur</span>
+        <h1>Your Unused Things Can Change Someone's Life.</h1>
+        <p class="hero-subtitle">
+          Share what you don't need. Help someone who needs it. Together, let's build a community where nothing useful goes to waste.
+        </p>
+
+        <div class="hero-actions">
+          <a href="{% url 'donations:donate' %}" class="btn btn-primary btn-lg">
+            Donate an Item
+          </a>
+          <a href="{% url 'donations:explore' %}" class="btn btn-secondary btn-lg">
+            Find What You Need
+          </a>
+        </div>
+
+        <div class="hero-trust">
+          <span class="hero-trust-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            100% Free Donations
+          </span>
+          <span class="hero-trust-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            Reviewed Before Listing
+          </span>
+          <span class="hero-trust-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            Privacy-Protected Sharing
+          </span>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-card">
+          <div class="hero-card-tag">Community Sharing Pledge</div>
+          <p class="hero-card-quote">“{{ SITE_TAGLINE }}”</p>
+
+          <div class="hero-mini-steps">
+            <div class="hero-mini-step">
+              <span class="hero-mini-num">1</span>
+              <div>
+                <strong>List a useful item</strong>
+                <span>Upload a clear photo in under 2 minutes</span>
+              </div>
+            </div>
+            <div class="hero-mini-step">
+              <span class="hero-mini-num">2</span>
+              <div>
+                <strong>Team verification</strong>
+                <span>Youth For Change reviews every submission</span>
+              </div>
+            </div>
+            <div class="hero-mini-step">
+              <span class="hero-mini-num">3</span>
+              <div>
+                <strong>Reaches someone in need</strong>
+                <span>Coordinated safely without any payments</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-card-footer">
+            <span>Based in <strong>Solapur, Maharashtra</strong></span>
+            <a href="{% url 'core:how_it_works' %}" class="inline-link">Learn more</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- A. How It Works -->
+<section class="section section-surface">
+  <div class="container">
+    <div class="section-header centered reveal">
+      <span class="eyebrow">How It Works</span>
+      <h2>Simple, Transparent Community Sharing</h2>
+      <p>Every item goes through a thoughtful review process so donations remain genuine, useful, and safe for everyone.</p>
+    </div>
+
+    <div class="grid-4">
+      <div class="step-card reveal">
+        <span class="step-number">01</span>
+        <h3>Donate useful unused items.</h3>
+        <p>Submit clean, usable items with a photo, category, condition, and city through your account.</p>
+      </div>
+      <div class="step-card reveal">
+        <span class="step-number">02</span>
+        <h3>We verify the donation.</h3>
+        <p>Our volunteers review each submission before it goes live to keep listings trustworthy.</p>
+      </div>
+      <div class="step-card reveal">
+        <span class="step-number">03</span>
+        <h3>People request what they need.</h3>
+        <p>Community members browse approved items or submit a request describing their genuine need.</p>
+      </div>
+      <div class="step-card reveal">
+        <span class="step-number">04</span>
+        <h3>Youth For Change coordinates distribution.</h3>
+        <p>We help connect donors and recipients responsibly without exposing private contact details publicly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- B. Donation Categories -->
+<section class="section">
+  <div class="container">
+    <div class="section-header-row reveal">
+      <div>
+        <span class="eyebrow">Categories</span>
+        <h2>Explore by Category</h2>
+        <p>Browse approved community donations across everyday essentials.</p>
+      </div>
+      <a href="{% url 'donations:explore' %}" class="btn btn-secondary btn-sm">View All Items</a>
+    </div>
+
+    <div class="grid-4">
+      {% for cat in categories %}
+        <a href="{% url 'donations:explore' %}?category={{ cat.slug }}" class="category-card reveal">
+          <span class="category-icon">
+            {% include 'includes/category_icon.html' with icon_key=cat.icon_key %}
+          </span>
+          <h3>{{ cat.name }}</h3>
+          <p>{{ cat.description|truncatewords:12 }}</p>
+          <span class="category-count">
+            {% if cat.approved_count == 1 %}
+              1 item available
+            {% else %}
+              {{ cat.approved_count }} items available
+            {% endif %}
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- C. Featured Donations -->
+<section class="section section-surface">
+  <div class="container">
+    <div class="section-header-row reveal">
+      <div>
+        <span class="eyebrow">Featured Donations</span>
+        <h2>Recently Approved Items</h2>
+        <p>Free, verified items shared by generous members of our community.</p>
+      </div>
+      <a href="{% url 'donations:explore' %}" class="btn btn-secondary btn-sm">Explore All Donations</a>
+    </div>
+
+    {% if featured_donations %}
+      <div class="grid-3">
+        {% for donation in featured_donations %}
+          {% include 'includes/donation_card.html' with donation=donation %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state reveal">
+        <span class="empty-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        </span>
+        <h3>No approved donations are listed yet</h3>
+        <p>We're just getting started in Solapur! Be among the first to share a useful item or submit a request for something you need.</p>
+        <div class="cta-actions">
+          <a href="{% url 'donations:donate' %}" class="btn btn-primary">Donate the First Item</a>
+          <a href="{% url 'requests_app:create' %}" class="btn btn-secondary">Request an Item</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- D. Impact Section (Real Database Records Only) -->
+<section class="section section-dark">
+  <div class="container">
+    <div class="section-header centered reveal">
+      <span class="eyebrow eyebrow-dark">Live Community Impact</span>
+      <h2>Every Number Comes Directly From Our Platform</h2>
+      <p>We believe in complete honesty. The figures below update automatically from real approved donations, requests, and registered members.</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-tile reveal">
+        <div class="stat-value">{{ stats.available_now }}</div>
+        <div class="stat-label">Approved Items Available</div>
+      </div>
+      <div class="stat-tile reveal">
+        <div class="stat-value">{{ stats.completed }}</div>
+        <div class="stat-label">Completed Donations</div>
+      </div>
+      <div class="stat-tile reveal">
+        <div class="stat-value">{{ stats.requests_received }}</div>
+        <div class="stat-label">Community Requests</div>
+      </div>
+      <div class="stat-tile reveal">
+        <div class="stat-value">{{ stats.community_members }}</div>
+        <div class="stat-label">Registered Members</div>
+      </div>
+    </div>
+
+    {% if stats.total_shared == 0 %}
+      <p class="impact-note">Phase 1 has launched cleanly with live database tracking — share an item to start growing Solapur's giving circle.</p>
+    {% else %}
+      <p class="impact-note">Total items shared across {{ stats.cities_reached }} cit{% if stats.cities_reached == 1 %}y{% else %}ies{% endif %}: <strong>{{ stats.total_shared }}</strong>.</p>
+    {% endif %}
+  </div>
+</section>
+
+<!-- E. About Youth For Change Foundation -->
+<section class="section">
+  <div class="container">
+    <div class="split-grid">
+      <div class="reveal">
+        <span class="eyebrow">About Us</span>
+        <h2>Built by Youth For Change Foundation, Solapur</h2>
+        <p class="text-muted">
+          YFC ShareCare is a community support initiative started in Solapur, Maharashtra, India. Our goal is simple: make it easy for households to pass on clean, unused essentials to individuals and families who can genuinely put them to use.
+        </p>
+
+        <div class="value-list">
+          <div class="value-item">
+            <span class="value-dot" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <div>
+              <strong>Not a marketplace.</strong>
+              <p class="text-muted mb-0">No prices, no bidding, and no payment gateway — every donation is offered freely.</p>
+            </div>
+          </div>
+          <div class="value-item">
+            <span class="value-dot" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <div>
+              <strong>Dignity and privacy first.</strong>
+              <p class="text-muted mb-0">Personal phone numbers and home addresses are never published on public listings.</p>
+            </div>
+          </div>
+          <div class="value-item">
+            <span class="value-dot" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <div>
+              <strong>Reuse over waste.</strong>
+              <p class="text-muted mb-0">Extending the life of books, clothes, furniture, and appliances helps both neighbors and the environment.</p>
+            </div>
+          </div>
+        </div>
+
+        <a href="{% url 'core:about' %}" class="btn btn-primary">More About Youth For Change</a>
+      </div>
+
+      <div class="about-panel reveal">
+        <span class="eyebrow eyebrow-dark">Community Promise</span>
+        <h3>Give With Care. Request With Honesty.</h3>
+        <p>Whether you're clearing out a shelf of textbooks or looking for essentials to support your family, YFC ShareCare is designed to make local sharing calm, respectful, and reliable.</p>
+        <ul class="about-panel-list">
+          <li>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            Clean, usable, and working items only
+          </li>
+          <li>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            Admin verification before items go live
+          </li>
+          <li>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            Coordinated pickup and distribution via YFC
+          </li>
+          <li>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            Transparent status tracking in your dashboard
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Final Call to Action -->
+<section class="section-sm">
+  <div class="container">
+    <div class="cta-banner reveal">
+      <h2>Have Something Useful Sitting Unused?</h2>
+      <p>Pass it forward today. Your spare books, clothes, toys, or household items can support someone right here in our community.</p>
+      <div class="cta-actions">
+        <a href="{% url 'donations:donate' %}" class="btn btn-primary btn-lg">Donate an Item</a>
+        <a href="{% url 'requests_app:create' %}" class="btn btn-secondary btn-lg">Request an Item</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

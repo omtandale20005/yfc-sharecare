@@ -1,0 +1,38 @@
+<article class="donation-card reveal">
+  <div class="donation-card-media">
+    {% if donation.image %}
+      <a href="{% url 'donations:detail' donation.pk %}">
+        <img src="{{ donation.image.url }}" alt="{{ donation.title }}" loading="lazy">
+      </a>
+    {% endif %}
+    <span class="donation-card-badge">{{ donation.get_condition_display }}</span>
+  </div>
+
+  <div class="donation-card-body">
+    <div class="donation-card-meta">
+      <span>{{ donation.category.name }}</span>
+      <span class="badge badge-approved">Free</span>
+    </div>
+
+    <h3><a href="{% url 'donations:detail' donation.pk %}">{{ donation.title }}</a></h3>
+    <p class="donation-card-desc">{{ donation.description|truncatewords:18 }}</p>
+
+    <div class="donation-card-info">
+      <span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+          <circle cx="12" cy="10" r="3"></circle>
+        </svg>
+        {{ donation.city }}
+      </span>
+      <span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+        </svg>
+        Qty: {{ donation.quantity }}
+      </span>
+    </div>
+
+    <a href="{% url 'donations:detail' donation.pk %}" class="btn btn-soft btn-block btn-sm">View Details</a>
+  </div>
+</article>

@@ -1,0 +1,63 @@
+<div class="assistant-widget" data-assistant-widget data-chat-url="{% url 'ai_services:chat' %}">
+  <button
+    type="button"
+    class="assistant-fab"
+    data-assistant-toggle
+    aria-expanded="false"
+    aria-controls="sharecare-assistant-panel"
+    aria-label="Open ShareCare Assistant help chat"
+  >
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+    </svg>
+    <span class="assistant-fab-label">ShareCare Assistant</span>
+  </button>
+
+  <section
+    id="sharecare-assistant-panel"
+    class="assistant-panel"
+    aria-label="ShareCare Assistant"
+    hidden
+    data-assistant-panel
+  >
+    <div class="assistant-header">
+      <div>
+        <strong>ShareCare Assistant</strong>
+        <span>Youth For Change Foundation Help</span>
+      </div>
+      <button type="button" class="assistant-close" data-assistant-close aria-label="Close ShareCare Assistant">&times;</button>
+    </div>
+
+    <div class="assistant-messages" data-assistant-messages role="log" aria-live="polite">
+      <div class="assistant-msg assistant-msg-bot">
+        Hello! I'm ShareCare Assistant. Ask me how to donate, request items, accepted categories, distribution, or how to contact Youth For Change.
+      </div>
+    </div>
+
+    <div class="assistant-chips" aria-label="Suggested questions">
+      <button type="button" class="assistant-chip" data-assistant-chip="How do I donate an item?">How to donate</button>
+      <button type="button" class="assistant-chip" data-assistant-chip="How do I request an item?">How to request</button>
+      <button type="button" class="assistant-chip" data-assistant-chip="What donation categories are accepted?">Categories</button>
+      <button type="button" class="assistant-chip" data-assistant-chip="How does distribution work?">Distribution</button>
+      <button type="button" class="assistant-chip" data-assistant-chip="How can I contact Youth For Change?">Contact</button>
+    </div>
+
+    <form class="assistant-form" data-assistant-form>
+      {% csrf_token %}
+      <label for="assistant-input" class="sr-only">Type your question</label>
+      <input
+        id="assistant-input"
+        type="text"
+        maxlength="400"
+        placeholder="Ask a question..."
+        autocomplete="off"
+        data-assistant-input
+      >
+      <button type="submit" class="btn btn-primary btn-sm" data-assistant-send>Send</button>
+    </form>
+
+    <div class="assistant-disclaimer">
+      General guidance only. Does not confirm live stock or promise delivery.
+    </div>
+  </section>
+</div>

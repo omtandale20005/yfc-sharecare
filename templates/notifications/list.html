@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="dashboard-header">
+      <div>
+        <span class="eyebrow">Notification Centre</span>
+        <h1>Your Notifications</h1>
+        <p>{{ unread_count }} unread update{% if unread_count != 1 %}s{% endif %} about your donations, requests, matches, and verification.</p>
+      </div>
+      {% if unread_count > 0 %}
+        <form method="post" action="{% url 'notifications:mark_all_read' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary btn-sm">Mark All as Read</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="panel">
+      {% if notifications %}
+        <ul class="notif-list">
+          {% for n in notifications %}
+            <li class="notif-item {% if not n.is_read %}unread{% endif %}">
+              <div class="notif-body">
+                <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin-bottom:0.25rem;">
+                  <span class="badge badge-neutral">{{ n.get_notification_type_display }}</span>
+                  {% if not n.is_read %}<span class="badge badge-approved">New</span>{% endif %}
+                  <span class="form-help" style="margin:0;">{{ n.created_at|date:"d M Y, g:i A" }}</span>
+                </div>
+                <h3 style="font-size:1rem;margin:0 0 0.2rem;">{{ n.title }}</h3>
+                <p class="text-muted mb-0" style="font-size:0.92rem;">{{ n.message }}</p>
+              </div>
+              <div class="notif-actions">
+                {% if n.link_url %}
+                  <a href="{{ n.link_url }}" class="btn btn-soft btn-sm">Open</a>
+                {% endif %}
+                {% if not n.is_read %}
+                  <form method="post" action="{% url 'notifications:mark_read' n.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary btn-sm">Mark Read</button>
+                  </form>
+                {% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-state empty-state-inline">
+          <h3>You're all caught up!</h3>
+          <p>Notifications about your donations, requests, matches, and volunteer tasks will appear here.</p>
+          <a href="{% url 'accounts:dashboard' %}" class="btn btn-primary btn-sm">Back to Dashboard</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

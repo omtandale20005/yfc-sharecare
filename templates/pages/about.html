@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}About Youth For Change Foundation — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{% url 'core:home' %}">Home</a>
+      <span>/</span>
+      <span>About Youth For Change</span>
+    </div>
+    <h1>About Youth For Change Foundation</h1>
+    <p>An initiative rooted in Solapur, Maharashtra, India — encouraging everyday generosity, reuse, and practical community care.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="split-grid">
+      <div class="reveal">
+        <span class="eyebrow">Our Purpose</span>
+        <h2>Why We Created YFC ShareCare</h2>
+        <p class="text-muted">
+          In almost every home, there are textbooks from past classes, outgrown clothes, working small appliances, and household items that are still in good condition — while someone nearby may genuinely need those exact things.
+        </p>
+        <p class="text-muted">
+          <strong>YFC ShareCare</strong> bridges that gap without turning kindness into commerce. It is not a buying-and-selling marketplace. There are no prices, no commissions, and no payment gateways. Every item listed on this platform is shared freely.
+        </p>
+        <div class="hero-actions mt-2">
+          <a href="{% url 'donations:donate' %}" class="btn btn-primary">Donate an Item</a>
+          <a href="{% url 'core:contact' %}" class="btn btn-secondary">Contact Our Team</a>
+        </div>
+      </div>
+
+      <div class="about-panel reveal">
+        <span class="eyebrow eyebrow-dark">Live Platform Snapshot</span>
+        <h3>Current Activity</h3>
+        <p>Real counts recorded in our YFC ShareCare database right now:</p>
+        <ul class="about-panel-list">
+          <li><strong>{{ stats.available_now }}</strong>&nbsp;approved donation(s) currently available</li>
+          <li><strong>{{ stats.completed }}</strong>&nbsp;completed donation(s) coordinated</li>
+          <li><strong>{{ stats.categories }}</strong>&nbsp;active donation categories</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid-3 mt-3">
+      <div class="card reveal">
+        <h3>Community First</h3>
+        <p class="text-muted mb-0">Built for people in Solapur and surrounding communities to support each other directly and respectfully.</p>
+      </div>
+      <div class="card reveal">
+        <h3>Privacy & Trust</h3>
+        <p class="text-muted mb-0">Donors' phone numbers and addresses remain private. Administrators review donations and requests before distribution.</p>
+      </div>
+      <div class="card reveal">
+        <h3>Zero Waste Mindset</h3>
+        <p class="text-muted mb-0">Keeping useful items in circulation reduces unnecessary waste and extends the value of everyday resources.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

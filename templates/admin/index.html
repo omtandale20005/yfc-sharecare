@@ -1,0 +1,14 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+<div style="margin:0 0 20px;padding:16px 20px;border-radius:12px;background:#133a2b;color:#ffffff;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+  <div>
+    <h2 style="margin:0 0 4px;color:#ffffff;font-size:16px;">Foundation Overview Dashboard</h2>
+    <p style="margin:0;color:#cfe0d6;font-size:13px;">View live donation stats, pending reviews, completed distributions, and potential donor-request matches.</p>
+  </div>
+  <a href="{% url 'foundation_admin_dashboard' %}" style="background:#ffffff;color:#0c261c;padding:9px 16px;border-radius:999px;font-weight:700;font-size:13px;text-decoration:none;">
+    Open Foundation Dashboard &rarr;
+  </a>
+</div>
+{{ block.super }}
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Register — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container text-center">
+    <span class="eyebrow">Join Our Community</span>
+    <h1>Create Your YFC ShareCare Account</h1>
+    <p style="margin:0 auto;">Register for free to donate unused items or request what you genuinely need.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="form-card form-medium">
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="form-errors-box">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-group">
+          <label for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }} *</label>
+          {{ form.full_name }}
+          {% if form.full_name.errors %}<span class="form-error">{{ form.full_name.errors|join:' ' }}</span>{% endif %}
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="{{ form.email.id_for_label }}">{{ form.email.label }} *</label>
+            {{ form.email }}
+            {% if form.email.errors %}<span class="form-error">{{ form.email.errors|join:' ' }}</span>{% endif %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.phone_number.id_for_label }}">{{ form.phone_number.label }} *</label>
+            {{ form.phone_number }}
+            <span class="form-help">{{ form.phone_number.help_text }}</span>
+            {% if form.phone_number.errors %}<span class="form-error">{{ form.phone_number.errors|join:' ' }}</span>{% endif %}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.city.id_for_label }}">{{ form.city.label }} *</label>
+          {{ form.city }}
+          {% if form.city.errors %}<span class="form-error">{{ form.city.errors|join:' ' }}</span>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
+          {{ form.address }}
+          <span class="form-help">Optional. Kept strictly private and never shown publicly.</span>
+          {% if form.address.errors %}<span class="form-error">{{ form.address.errors|join:' ' }}</span>{% endif %}
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="{{ form.password.id_for_label }}">{{ form.password.label }} *</label>
+            {{ form.password }}
+            <span class="form-help">{{ form.password.help_text }}</span>
+            {% if form.password.errors %}<span class="form-error">{{ form.password.errors|join:' ' }}</span>{% endif %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.confirm_password.id_for_label }}">{{ form.confirm_password.label }} *</label>
+            {{ form.confirm_password }}
+            {% if form.confirm_password.errors %}<span class="form-error">{{ form.confirm_password.errors|join:' ' }}</span>{% endif %}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block mt-2">Create Free Account</button>
+
+        <p class="text-center text-muted mt-3 mb-0">
+          Already have an account? <a href="{% url 'accounts:login' %}" class="inline-link">Log in here</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

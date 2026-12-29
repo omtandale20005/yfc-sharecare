@@ -1,0 +1,28 @@
+databases:
+  - name: yfc-sharecare-db
+    databaseName: yfc_sharecare
+    user: yfc_user
+    plan: free
+
+services:
+  - type: web
+    name: yfc-sharecare
+    runtime: python
+    plan: free
+    buildCommand: "bash build.sh"
+    startCommand: "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 3 --timeout 60"
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings_prod
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: yfc-sharecare-db
+          property: connectionString
+      - key: AI_PROVIDER
+        value: auto
+      - key: EMAIL_NOTIFICATIONS_ENABLED
+        value: "False"
+      - key: WHATSAPP_NOTIFICATIONS_ENABLED
+        value: "False"

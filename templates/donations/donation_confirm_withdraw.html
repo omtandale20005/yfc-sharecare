@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Withdraw Donation — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="form-card form-narrow text-center">
+      <span class="eyebrow">Confirm Action</span>
+      <h1 style="font-size:1.75rem;">Withdraw This Donation?</h1>
+      <p class="text-muted">
+        You are about to withdraw <strong>“{{ donation.title }}”</strong> from pending review. It will no longer be reviewed or listed publicly.
+      </p>
+
+      {% if donation.image %}
+        <div class="linked-item-box" style="text-align:left;">
+          <img src="{{ donation.image.url }}" alt="{{ donation.title }}">
+          <div>
+            <h3>{{ donation.title }}</h3>
+            <p>{{ donation.category.name }} &bull; {{ donation.city }} &bull; Qty: {{ donation.quantity }}</p>
+          </div>
+        </div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="cta-actions">
+          <button type="submit" class="btn btn-danger">Yes, Withdraw Donation</button>
+          <a href="{% url 'accounts:dashboard' %}" class="btn btn-secondary">Keep It Pending</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Community Impact &amp; Analytics — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{% url 'core:home' %}">Home</a>
+      <span>/</span>
+      <span>Impact &amp; Analytics</span>
+    </div>
+    <span class="eyebrow">Live Database Metrics</span>
+    <h1>Community Impact Dashboard</h1>
+    <p>Every figure and chart below is generated live from actual YFC ShareCare database records. Zero fabricated numbers.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Donations Received</div>
+        <div class="kpi-value">{{ stats.total_donations }}</div>
+        <div class="kpi-sub">Excluding withdrawn drafts</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Items Distributed</div>
+        <div class="kpi-value">{{ stats.total_distributed }}</div>
+        <div class="kpi-sub">Distributed / completed</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Successful Requests</div>
+        <div class="kpi-value">{{ stats.total_successful_requests }}</div>
+        <div class="kpi-sub">Completed / fulfilled</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Registered Donors</div>
+        <div class="kpi-value">{{ stats.total_registered_donors }}</div>
+        <div class="kpi-sub">Members who submitted items</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Beneficiaries Served</div>
+        <div class="kpi-value">{{ stats.beneficiaries_served }}</div>
+        <div class="kpi-sub">Unique completed recipients</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Volunteers</div>
+        <div class="kpi-value">{{ stats.active_volunteers }}</div>
+        <div class="kpi-sub">Approved community helpers</div>
+      </div>
+    </div>
+
+    <div class="grid-2 mt-3">
+      <div class="card">
+        <h2>Category-wise Donations</h2>
+        <div class="bar-chart mt-2">
+          {% for row in category_stats %}
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span>{{ row.name }}</span>
+                <strong>{{ row.count }}</strong>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:{{ row.pct }}%;"></div>
+              </div>
+            </div>
+          {% empty %}
+            <p class="text-muted mb-0">No category data yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Monthly Donation Activity</h2>
+        {% if monthly_stats %}
+          <div class="bar-chart mt-2">
+            {% for row in monthly_stats %}
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span>{{ row.label }}</span>
+                  <strong>{{ row.count }}</strong>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill bar-fill-alt" style="width:{{ row.pct }}%;"></div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted mt-2 mb-0">Monthly activity will appear automatically once donations are submitted.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <h2>City-wise Donation Activity</h2>
+      {% if city_stats %}
+        <div class="bar-chart mt-2">
+          {% for row in city_stats %}
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span>{{ row.city }}</span>
+                <strong>{{ row.count }}</strong>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:{{ row.pct }}%;"></div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted mt-2 mb-0">City-wise distribution will display as soon as donations are recorded.</p>
+      {% endif %}
+    </div>
+
+    <div class="cta-banner mt-3">
+      <h2>Help Grow Real Impact in Solapur</h2>
+      <p>Share an unused useful item or volunteer with Youth For Change Foundation to support coordinated local distribution.</p>
+      <div class="cta-actions">
+        <a href="{% url 'donations:donate' %}" class="btn btn-primary btn-lg">Donate an Item</a>
+        <a href="{% url 'operations:volunteer_register' %}" class="btn btn-secondary btn-lg">Join as a Volunteer</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

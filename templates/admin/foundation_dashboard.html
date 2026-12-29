@@ -1,0 +1,200 @@
+{% extends "admin/base_site.html" %}
+
+{% block title %}Foundation Control Panel | {{ site_title }}{% endblock %}
+
+{% block content %}
+<style>
+  .yfc-admin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin: 18px 0 24px;
+  }
+  .yfc-admin-kpi {
+    background: #ffffff;
+    border: 1px solid #dce4de;
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 8px rgba(12, 38, 28, 0.05);
+  }
+  .yfc-admin-kpi .label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #4c5f56;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .yfc-admin-kpi .val {
+    font-size: 26px;
+    font-weight: 800;
+    color: #133a2b;
+    margin-top: 6px;
+  }
+  .yfc-admin-panel {
+    background: #ffffff;
+    border: 1px solid #dce4de;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+  }
+  .yfc-admin-panel h2 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    color: #133a2b;
+    background: none;
+    padding: 0;
+  }
+  .yfc-admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .yfc-admin-table th,
+  .yfc-admin-table td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid #edf2ee;
+  }
+  .yfc-admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .yfc-admin-btn {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    background: #133a2b;
+    color: #ffffff;
+  }
+  .yfc-admin-btn.secondary {
+    background: #e6f1ea;
+    color: #133a2b;
+  }
+  .yfc-chip {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #e6f1ea;
+    color: #133a2b;
+  }
+</style>
+
+<div class="yfc-admin-actions">
+  <form method="post" action="{% url 'foundation_refresh_matches' %}" style="margin:0;">
+    {% csrf_token %}
+    <button type="submit" class="yfc-admin-btn">Refresh Potential Matches</button>
+  </form>
+  <a href="{% url 'admin:donations_donation_changelist' %}" class="yfc-admin-btn secondary">Donations</a>
+  <a href="{% url 'admin:requests_app_itemrequest_changelist' %}" class="yfc-admin-btn secondary">Requests</a>
+  <a href="{% url 'admin:accounts_userprofile_changelist' %}" class="yfc-admin-btn secondary">Verification</a>
+  <a href="{% url 'admin:operations_volunteerprofile_changelist' %}" class="yfc-admin-btn secondary">Volunteers</a>
+  <a href="{% url 'admin:operations_distributionrecord_changelist' %}" class="yfc-admin-btn secondary">Collections &amp; Distributions</a>
+  <a href="{% url 'admin:notifications_notification_changelist' %}" class="yfc-admin-btn secondary">Notifications</a>
+  <a href="{% url 'admin:core_contactmessage_changelist' %}" class="yfc-admin-btn secondary">Contact Messages</a>
+  <a href="{% url 'admin:operations_auditlog_changelist' %}" class="yfc-admin-btn secondary">Audit History</a>
+</div>
+
+<div class="yfc-admin-actions">
+  <strong style="font-size:12px;color:#4c5f56;">Export CSV Reports:</strong>
+  <a href="{% url 'export_donations_csv' %}" class="yfc-admin-btn secondary">Donations CSV</a>
+  <a href="{% url 'export_requests_csv' %}" class="yfc-admin-btn secondary">Requests CSV</a>
+  <a href="{% url 'export_distributions_csv' %}" class="yfc-admin-btn secondary">Distributions CSV</a>
+  <a href="{% url 'core:impact' %}" class="yfc-admin-btn secondary">Public Impact Dashboard</a>
+  <span class="yfc-chip">
+    AI Mode: {% if ai_provider %}{{ ai_provider|upper }} Connected{% else %}Fallback Mode{% endif %}
+  </span>
+</div>
+
+<div class="yfc-admin-grid">
+  <div class="yfc-admin-kpi"><div class="label">Total Donations</div><div class="val">{{ stats.total_donations }}</div></div>
+  <div class="yfc-admin-kpi"><div class="label">Pending Donations</div><div class="val">{{ stats.pending_donations }}</div></div>
+  <div class="yfc-admin-kpi"><div class="label">Approved Donations</div><div class="val">{{ stats.approved_donations }}</div></div>
+  <div class="yfc-admin-kpi"><div class="label">Rejected Donations</div><div class="val">{{ stats.rejected_donations }}</div></div>
+  <div class="yfc-admin-kpi"><div class="label">Total Requests</div><div class="val">{{ stats.total_requests }}</div></div>
+  <div class="yfc-admin-kpi"><div class="label">Pending Requests</div><div class="val">{{ stats.pending_requests }}</div></div>
+  <div class="yfc-admin-kpi"><div class="label">Completed Distributions</div><div class="val">{{ stats.completed_distributions }}</div></div>
+  <div class="yfc-admin-kpi"><div class="label">Potential Matches</div><div class="val">{{ stats.total_matches }}</div><div style="font-size:11px;color:#4c5f56;">{{ stats.suggested_matches }} suggested • {{ stats.confirmed_matches }} confirmed</div></div>
+  <div class="yfc-admin-kpi"><div class="label">Pending Verifications</div><div class="val">{{ stats.pending_verifications }}</div><div style="font-size:11px;color:#4c5f56;">{{ stats.verified_users }} verified users</div></div>
+  <div class="yfc-admin-kpi"><div class="label">Active Volunteers</div><div class="val">{{ stats.active_volunteers }}</div><div style="font-size:11px;color:#4c5f56;">{{ stats.pending_volunteers }} pending apps</div></div>
+  <div class="yfc-admin-kpi"><div class="label">Scheduled Distributions</div><div class="val">{{ stats.scheduled_distributions }}</div></div>
+  <div class="yfc-admin-kpi"><div class="label">Unresolved Messages</div><div class="val">{{ stats.unresolved_messages }}</div></div>
+</div>
+
+<div class="yfc-admin-panel">
+  <h2>Recent Collection &amp; Distribution Records</h2>
+  {% if recent_distributions %}
+    <table class="yfc-admin-table">
+      <thead><tr><th>ID</th><th>Donation</th><th>Request</th><th>Volunteer</th><th>Status</th><th>Handover</th><th>Open</th></tr></thead>
+      <tbody>
+        {% for rec in recent_distributions %}
+          <tr>
+            <td>#{{ rec.pk }}</td>
+            <td>{{ rec.donation.title }}</td>
+            <td>{% if rec.item_request %}{{ rec.item_request.requested_item }}{% else %}—{% endif %}</td>
+            <td>{% if rec.assigned_volunteer %}{{ rec.assigned_volunteer.full_name }}{% else %}Unassigned{% endif %}</td>
+            <td>{{ rec.get_status_display }}</td>
+            <td>{% if rec.handover_confirmed_by_admin %}Confirmed{% else %}Pending{% endif %}</td>
+            <td><a href="{% url 'admin:operations_distributionrecord_change' rec.pk %}">Manage</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p style="margin:0;color:#4c5f56;">No distribution records yet.</p>
+  {% endif %}
+</div>
+
+<div class="yfc-admin-panel">
+  <h2>Potential Donor–Request Matches (Admin Confirmation Required)</h2>
+  {% if recent_matches %}
+    <table class="yfc-admin-table">
+      <thead><tr><th>Score</th><th>Request</th><th>Suggested Donation</th><th>Reasons</th><th>Status</th><th>Review</th></tr></thead>
+      <tbody>
+        {% for m in recent_matches %}
+          <tr>
+            <td><span class="yfc-chip">{{ m.match_score }}%</span></td>
+            <td>{{ m.item_request.requested_item }} ({{ m.item_request.city }})</td>
+            <td>{{ m.donation.title }} ({{ m.donation.city }}, Qty {{ m.donation.quantity }})</td>
+            <td>{{ m.match_reasons }}</td>
+            <td>{{ m.get_status_display }}</td>
+            <td><a href="{% url 'admin:requests_app_donationmatch_change' m.pk %}">Open</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p style="margin:0;color:#4c5f56;">No potential matches recorded yet.</p>
+  {% endif %}
+</div>
+
+<div class="yfc-admin-panel">
+  <h2>Recent Audit History</h2>
+  {% if recent_audit_logs %}
+    <table class="yfc-admin-table">
+      <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Summary</th></tr></thead>
+      <tbody>
+        {% for log in recent_audit_logs %}
+          <tr>
+            <td>{{ log.created_at|date:"d M Y, H:i" }}</td>
+            <td>{% if log.actor %}{{ log.actor.username }}{% else %}System{% endif %}</td>
+            <td>{{ log.action }}</td>
+            <td>{{ log.summary }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p style="margin:0;color:#4c5f56;">No operational audit events yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

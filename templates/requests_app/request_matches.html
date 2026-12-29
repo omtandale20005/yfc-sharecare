@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Potential Matches — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{% url 'accounts:dashboard' %}">Dashboard</a>
+      <span>/</span>
+      <span>Potential Matches</span>
+    </div>
+    <span class="eyebrow">Smart Donor-Receiver Matching</span>
+    <h1>Potential Matches for “{{ item_request.requested_item }}”</h1>
+    <p>Category: {{ item_request.category.name }} &bull; City: {{ item_request.city }} &bull; Quantity needed: {{ item_request.quantity_required }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="alert alert-info mb-3">
+      <span>
+        <strong>Please note:</strong> These are suggested approved donations only. Items are <strong>not automatically reserved or allocated</strong> — Youth For Change Foundation administrators review and confirm all matches.
+      </span>
+    </div>
+
+    {% if matches %}
+      <div class="grid-3">
+        {% for match in matches %}
+          <article class="donation-card">
+            <div class="donation-card-media">
+              {% if match.donation.image %}
+                <a href="{% url 'donations:detail' match.donation.pk %}">
+                  <img src="{{ match.donation.image.url }}" alt="{{ match.donation.title }}" loading="lazy">
+                </a>
+              {% endif %}
+              <span class="donation-card-badge">{{ match.score }}% Match</span>
+            </div>
+
+            <div class="donation-card-body">
+              <div class="donation-card-meta">
+                <span>{{ match.donation.category.name }}</span>
+                <span class="badge badge-approved">Free</span>
+              </div>
+
+              <h3><a href="{% url 'donations:detail' match.donation.pk %}">{{ match.donation.title }}</a></h3>
+              <p class="donation-card-desc">{{ match.donation.description|truncatewords:16 }}</p>
+
+              <div class="match-reasons">
+                {% for reason in match.reasons %}
+                  <span class="match-chip">{{ reason }}</span>
+                {% endfor %}
+              </div>
+
+              <div class="donation-card-info">
+                <span>{{ match.donation.city }}</span>
+                <span>Qty: {{ match.donation.quantity }}</span>
+                <span>{{ match.donation.get_condition_display }}</span>
+              </div>
+
+              <a href="{% url 'donations:detail' match.donation.pk %}" class="btn btn-primary btn-block btn-sm">View &amp; Request Item</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No strong matches are available just yet</h3>
+        <p>Your request is saved in your dashboard as <strong>Pending Review</strong>. As soon as new matching donations are approved, you'll see them in your dashboard.</p>
+        <a href="{% url 'donations:explore' %}" class="btn btn-secondary">Explore All Donations</a>
+      </div>
+    {% endif %}
+
+    <div class="mt-3 text-center">
+      <a href="{% url 'accounts:dashboard' %}" class="btn btn-soft">Back to My Dashboard</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

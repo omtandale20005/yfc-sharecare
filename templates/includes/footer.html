@@ -1,0 +1,60 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="{% url 'core:home' %}" class="brand">
+          <span class="brand-mark" aria-hidden="true">YFC</span>
+          <span class="brand-text">
+            <span class="brand-name">YFC <span>ShareCare</span></span>
+            <span class="brand-sub">Youth For Change Foundation</span>
+          </span>
+        </a>
+        <p>{{ SITE_TAGLINE }} A free community sharing initiative based in {{ SITE_LOCATION }}.</p>
+      </div>
+
+      <div>
+        <h4>Platform</h4>
+        <ul class="footer-links">
+          <li><a href="{% url 'donations:explore' %}">Explore Donations</a></li>
+          <li><a href="{% url 'donations:donate' %}">Donate an Item</a></li>
+          <li><a href="{% url 'requests_app:create' %}">Request an Item</a></li>
+          <li><a href="{% url 'core:impact' %}">Impact &amp; Analytics</a></li>
+          <li><a href="{% url 'core:how_it_works' %}">How It Works</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Foundation</h4>
+        <ul class="footer-links">
+          <li><a href="{% url 'core:about' %}">About Youth For Change</a></li>
+          <li><a href="{% url 'operations:volunteer_register' %}">Become a Volunteer</a></li>
+          <li><a href="{% url 'core:contact' %}">Contact &amp; Support</a></li>
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'accounts:dashboard' %}">User Dashboard</a></li>
+            <li><a href="{% url 'notifications:list' %}">Notifications</a></li>
+          {% else %}
+            <li><a href="{% url 'accounts:login' %}">Login</a></li>
+            <li><a href="{% url 'accounts:register' %}">Register</a></li>
+          {% endif %}
+        </ul>
+      </div>
+
+      <div>
+        <h4>Reach Us</h4>
+        <ul class="footer-links">
+          <li>{{ FOUNDATION_NAME }}</li>
+          <li>{{ SITE_LOCATION }}</li>
+          {% if FOUNDATION_EMAIL %}<li>{{ FOUNDATION_EMAIL }}</li>{% endif %}
+          {% if FOUNDATION_PHONE %}<li>{{ FOUNDATION_PHONE }}</li>{% endif %}
+          <li><a href="{% url 'core:contact' %}">Send a message via our Contact Form</a></li>
+          <li>All items shared here are strictly free.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; {% now "Y" %} {{ SITE_NAME }} — An initiative by {{ FOUNDATION_NAME }}, Solapur.</span>
+      <span>No buying, selling, or payments. Community support only.</span>
+    </div>
+  </div>
+</footer>

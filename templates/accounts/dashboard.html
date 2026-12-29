@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+
+{% block title %}My Dashboard — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="dashboard-header">
+      <div>
+        <span class="eyebrow">User Dashboard</span>
+        <h1>Welcome, {{ profile.full_name }}</h1>
+        <p>
+          {{ profile.city }}{% if user.email %} &bull; {{ user.email }}{% endif %}
+          &nbsp;<span class="badge badge-{{ profile.verification_status }}">{{ profile.get_verification_status_display }}</span>
+        </p>
+      </div>
+      <div class="dashboard-actions">
+        <a href="{% url 'donations:donate' %}" class="btn btn-primary">Donate an Item</a>
+        <a href="{% url 'requests_app:create' %}" class="btn btn-secondary">Request an Item</a>
+        <a href="{% url 'notifications:list' %}" class="btn btn-soft">Notifications{% if unread_notifications_count %} ({{ unread_notifications_count }}){% endif %}</a>
+        <a href="{% url 'accounts:verification' %}" class="btn btn-soft">Verification</a>
+        <a href="{% if volunteer_profile %}{% url 'operations:volunteer_dashboard' %}{% else %}{% url 'operations:volunteer_register' %}{% endif %}" class="btn btn-soft">Volunteer</a>
+        <a href="{% url 'accounts:edit_profile' %}" class="btn btn-soft">Edit Profile</a>
+        <form method="post" action="{% url 'accounts:logout' %}" style="margin:0;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-ghost">Logout</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <!-- Summary KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Pending Donations</div>
+        <div class="kpi-value">{{ pending_count }}</div>
+        <div class="kpi-sub">Awaiting admin review</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Approved Donations</div>
+        <div class="kpi-value">{{ approved_count }}</div>
+        <div class="kpi-sub">Live on Explore Donations</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Completed Donations</div>
+        <div class="kpi-value">{{ completed_count }}</div>
+        <div class="kpi-sub">Successfully shared</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">My Requests</div>
+        <div class="kpi-value">{{ requests_count }}</div>
+        <div class="kpi-sub">{{ active_requests_count }} active</div>
+      </div>
+    </div>
+
+    {% if suggested_matches %}
+      <!-- AI-Suggested Matching Donations -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>AI-Suggested Matching Donations</h2>
+          <span class="badge badge-neutral">For your active requests — not reserved</span>
+        </div>
+        <div style="padding:1.25rem 1.5rem;">
+          <div class="grid-3">
+            {% for match in suggested_matches %}
+              <article class="match-mini-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.4rem;">
+                  <span class="badge badge-approved">{{ match.score }}% Match</span>
+                  <span class="text-muted" style="font-size:0.78rem;">{{ match.donation.city }}</span>
+                </div>
+                <h3 style="font-size:1rem;margin-bottom:0.25rem;">
+                  <a href="{% url 'donations:detail' match.donation.pk %}">{{ match.donation.title }}</a>
+                </h3>
+                <p class="text-muted" style="font-size:0.84rem;margin-bottom:0.6rem;">
+                  Matches your request: <strong>{{ match.request.requested_item }}</strong>
+                </p>
+                <div class="match-reasons mb-2">
+                  {% for r in match.reasons|slice:":2" %}
+                    <span class="match-chip">{{ r }}</span>
+                  {% endfor %}
+                </div>
+                <a href="{% url 'donations:detail' match.donation.pk %}" class="btn btn-soft btn-sm btn-block">View Match</a>
+              </article>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- My Donations Panel -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>My Donations ({{ all_donations_count }})</h2>
+        <div class="filter-pills">
+          <a href="{% url 'accounts:dashboard' %}?donation_status=all" class="filter-pill {% if donation_filter == 'all' %}active{% endif %}">All</a>
+          <a href="{% url 'accounts:dashboard' %}?donation_status=pending" class="filter-pill {% if donation_filter == 'pending' %}active{% endif %}">Pending</a>
+          <a href="{% url 'accounts:dashboard' %}?donation_status=approved" class="filter-pill {% if donation_filter == 'approved' %}active{% endif %}">Approved</a>
+          <a href="{% url 'accounts:dashboard' %}?donation_status=completed" class="filter-pill {% if donation_filter == 'completed' %}active{% endif %}">Completed</a>
+          <a href="{% url 'accounts:dashboard' %}?donation_status=rejected" class="filter-pill {% if donation_filter == 'rejected' %}active{% endif %}">Rejected</a>
+          <a href="{% url 'accounts:dashboard' %}?donation_status=withdrawn" class="filter-pill {% if donation_filter == 'withdrawn' %}active{% endif %}">Withdrawn</a>
+        </div>
+      </div>
+
+      {% if donations %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Category</th>
+                <th>Condition</th>
+                <th>Qty</th>
+                <th>City</th>
+                <th>Status</th>
+                <th>Submitted</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for donation in donations %}
+                <tr>
+                  <td>
+                    <div class="table-item">
+                      {% if donation.image %}
+                        <img src="{{ donation.image.url }}" alt="{{ donation.title }}" class="table-thumb">
+                      {% endif %}
+                      <div>
+                        <a href="{% url 'donations:detail' donation.pk %}"><strong>{{ donation.title }}</strong></a>
+                        {% if donation.admin_notes %}
+                          <div class="form-help">Note: {{ donation.admin_notes|truncatewords:14 }}</div>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </td>
+                  <td>{{ donation.category.name }}</td>
+                  <td>{{ donation.get_condition_display }}</td>
+                  <td>{{ donation.quantity }}</td>
+                  <td>{{ donation.city }}</td>
+                  <td><span class="badge badge-{{ donation.status }}">{{ donation.get_status_display }}</span></td>
+                  <td>{{ donation.created_at|date:"d M Y" }}</td>
+                  <td>
+                    <div class="table-actions">
+                      <a href="{% url 'donations:detail' donation.pk %}" class="btn btn-soft btn-sm">View</a>
+                      {% if donation.can_donor_modify %}
+                        <a href="{% url 'donations:edit' donation.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+                        <a href="{% url 'donations:withdraw' donation.pk %}" class="btn btn-danger-outline btn-sm">Withdraw</a>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state empty-state-inline">
+          <h3>No donations found{% if donation_filter != 'all' %} with this status{% endif %}</h3>
+          <p>{% if donation_filter != 'all' %}Try switching the filter above or share a new item.{% else %}Share your first unused item to help someone in your community.{% endif %}</p>
+          <a href="{% url 'donations:donate' %}" class="btn btn-primary btn-sm">Donate an Item</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- My Requests Panel -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>My Requests ({{ requests_count }})</h2>
+        <a href="{% url 'requests_app:create' %}" class="btn btn-secondary btn-sm">New Request</a>
+      </div>
+
+      {% if item_requests %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Requested Item</th>
+                <th>Category</th>
+                <th>Qty</th>
+                <th>City</th>
+                <th>Linked Donation</th>
+                <th>Status</th>
+                <th>Submitted</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in requests_with_progress %}
+                {% with req=item.req step=item.step %}
+                <tr>
+                  <td>
+                    <strong>{{ req.requested_item }}</strong>
+                    {% if step > 0 %}
+                      <div class="progress-dots" aria-label="Progress step {{ step }} of 4">
+                        <span class="{% if step >= 1 %}done{% endif %}" title="Pending Review"></span>
+                        <span class="{% if step >= 2 %}done{% endif %}" title="Under Review"></span>
+                        <span class="{% if step >= 3 %}done{% endif %}" title="Approved"></span>
+                        <span class="{% if step >= 4 %}done{% endif %}" title="Fulfilled"></span>
+                      </div>
+                    {% endif %}
+                    {% if req.admin_notes %}
+                      <div class="form-help">Note: {{ req.admin_notes|truncatewords:14 }}</div>
+                    {% endif %}
+                  </td>
+                  <td>{{ req.category.name }}</td>
+                  <td>{{ req.quantity_required }}</td>
+                  <td>{{ req.city }}</td>
+                  <td>
+                    {% if req.donation %}
+                      <a href="{% url 'donations:detail' req.donation.pk %}" class="inline-link">View Item</a>
+                    {% else %}
+                      <a href="{% url 'requests_app:matches' req.pk %}" class="inline-link">View Matches</a>
+                    {% endif %}
+                  </td>
+                  <td><span class="badge badge-{{ req.status }}">{{ req.get_status_display }}</span></td>
+                  <td>{{ req.created_at|date:"d M Y" }}</td>
+                  <td>
+                    {% if req.can_user_cancel %}
+                      <a href="{% url 'requests_app:cancel' req.pk %}" class="btn btn-danger-outline btn-sm">Cancel</a>
+                    {% else %}
+                      <span class="text-muted" style="font-size:0.84rem;">—</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endwith %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state empty-state-inline">
+          <h3>You haven't requested any items yet</h3>
+          <p>Browse approved donations or submit a request describing an item you genuinely need.</p>
+          <div class="cta-actions">
+            <a href="{% url 'donations:explore' %}" class="btn btn-secondary btn-sm">Explore Donations</a>
+            <a href="{% url 'requests_app:create' %}" class="btn btn-primary btn-sm">Request an Item</a>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Bottom Grid: Recent Donation Activity & Recommended Categories -->
+    <div class="grid-2">
+      <div class="panel mb-0">
+        <div class="panel-header">
+          <h2>Recent Donation Activity</h2>
+        </div>
+        <div style="padding:1.15rem 1.4rem;">
+          {% if recent_activity %}
+            <ul class="activity-list">
+              {% for item in recent_activity %}
+                <li>
+                  <div>
+                    <a href="{% url 'donations:detail' item.pk %}"><strong>{{ item.title }}</strong></a>
+                    <div class="form-help">Updated {{ item.updated_at|date:"d M Y, g:i A" }}</div>
+                  </div>
+                  <span class="badge badge-{{ item.status }}">{{ item.get_status_display }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-muted mb-0" style="font-size:0.92rem;">No donation activity yet. Submit your first item to get started.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="panel mb-0">
+        <div class="panel-header">
+          <h2>Recommended Categories</h2>
+        </div>
+        <div style="padding:1.15rem 1.4rem;">
+          <div class="rec-cat-grid">
+            {% for cat in recommended_categories %}
+              <a href="{% url 'donations:explore' %}?category={{ cat.slug }}" class="rec-cat-pill">
+                <span class="rec-cat-name">{{ cat.name }}</span>
+                <span class="rec-cat-count">{{ cat.approved_count }} live</span>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
